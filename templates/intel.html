@@ -1,0 +1,15 @@
+{% extends "layout.html" %}{% from "_macros.html" import sev %}{% block body %}<h1>Threat intelligence</h1>
+<div class="grid g2"><div class="card"><h2>IP reputation</h2><form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="ip">
+<label>IP address</label><input name="ip" value="{{ ip_in }}" placeholder="8.8.8.8"><p><button class="btn">Check IP</button></p></form></div>
+<div class="card"><h2>URL / phishing check</h2><form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="url">
+<label>URL</label><input name="url" placeholder="http://paypal-login.example.xyz/verify"><div class="inl"><input type="checkbox" name="fetch" id="f"><label for="f" style="margin:0">Also fetch the page (public sites only)</label></div>
+<p><button class="btn">Analyze URL</button></p></form></div></div>
+{% if r_ip %}<div class="card"><h2>{{ r_ip.ip }} &mdash; {{ r_ip.verdict }}</h2>
+<p>Address type: <b>{{ 'public' if r_ip.public else 'private / reserved' }}</b>. This SOC has <b>{{ r_ip.internal.alerts }}</b> attack alert(s) for it{% if r_ip.internal.modules %} from {{ r_ip.internal.modules|join(', ') }}{% endif %}. <a href="{{ url_for('ip_profile', ip=r_ip.ip) }}">Open IP profile</a></p>
+{% if r_ip.geo %}<p>Location: {{ r_ip.geo.city }}, {{ r_ip.geo.country }} &middot; ISP: {{ r_ip.geo.isp }}</p>{% endif %}
+{% if r_ip.abuse %}<p>AbuseIPDB: confidence {{ r_ip.abuse.score }}%, {{ r_ip.abuse.reports }} reports{% if r_ip.abuse.usage %} ({{ r_ip.abuse.usage }}){% endif %}</p>{% endif %}
+{% for n in r_ip.notes %}<p class="mut small">{{ n }}</p>{% endfor %}</div>{% endif %}
+{% if r_url %}<div class="card"><h2>{{ r_url.host }} &mdash; {{ r_url.verdict }} (score {{ r_url.score }}/100)</h2>
+<ul>{% for r in r_url.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+{% if r_url.fetched %}<p class="small">HTTP {{ r_url.fetched.status }} &middot; server {{ r_url.fetched.server }} &middot; title: {{ r_url.fetched.title }} &middot; {{ r_url.fetched.links }} links, {{ r_url.fetched.forms }} forms{% if r_url.fetched.password_field %}, <b>contains a password field</b>{% endif %}{% if r_url.fetched.redirect %} &middot; redirects to {{ r_url.fetched.redirect }}{% endif %}</p>{% endif %}
+{% if r_url.fetch_error %}<p class="mut small">Fetch skipped: {{ r_url.fetch_error }}</p>{% endif %}</div>{% endif %}{% endblock %}

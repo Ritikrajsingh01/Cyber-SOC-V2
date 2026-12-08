@@ -1,0 +1,11 @@
+{% extends "layout.html" %}{% block body %}<h1>Log analysis</h1>
+<div class="card"><form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<div class="row"><div><label>Log file (SSH auth.log, Apache/Nginx access.log, Windows event export, any text log)</label><input type="file" name="logfile"></div>
+<div><label>Failed logins to trigger</label><input type="number" name="fail_count" value="3" min="2" max="100"></div>
+<div><label>Within (minutes)</label><input type="number" name="window" value="5" min="1" max="1440"></div></div>
+<label>...or paste log lines</label><textarea name="pasted" placeholder="Dec 03 10:15:01 srv sshd[1]: Failed password for root from 1.2.3.4 port 22 ssh2"></textarea>
+<p><button class="btn">Analyze</button></p></form></div>
+{% if result %}<div class="card"><h2>Result</h2>
+<p>{{ result.stats.lines }} lines read, {{ result.stats.understood }} understood ({{ result.stats.failed_logins }} failed logins, {{ result.stats.successful_logins }} successful logins, {{ result.stats.web_requests }} web requests), {{ result.stats.ignored }} ignored.
+<b>{{ result.alerts|length }}</b> detections, {{ result.new }} new/updated in the alert database.</p>
+{% with alerts=result.alerts %}{% include "_alerts_table.html" %}{% endwith %}</div>{% endif %}{% endblock %}

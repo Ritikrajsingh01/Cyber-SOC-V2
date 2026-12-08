@@ -1,0 +1,6 @@
+Flask>=3.0
+requests>=2.31
+reportlab>=4.0
+# Optional (the app works without them, with reduced features):
+# python-nmap   -> use nmap as scan engine (needs nmap installed). Built-in scanner is used otherwise.
+# scapy         -> live packet capture and .pcapng files (needs Npcap on Windows / libpcap on Linux)

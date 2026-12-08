@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% block body %}
+<h1>Website URL to IP lookup</h1>
+<div class="card">
+  <p class="small mut">
+    Enter a website URL or domain name to see its current DNS IP addresses. This only performs a DNS lookup;
+    it does not scan the website.
+  </p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="lookup-url">Website URL or domain</label>
+    <input id="lookup-url" name="url" type="text" maxlength="2048"
+           placeholder="https://example.com" value="{{ request.form.get('url', '') }}" required>
+    <p><button class="btn">Find IP address</button></p>
+  </form>
+</div>
+{% if error %}
+<div class="flash error">{{ error }}</div>
+{% endif %}
+{% if result %}
+<div class="card">
+  <h2>DNS results for {{ result.host }}</h2>
+  <p class="small mut">
+    A website may return multiple IP addresses, and DNS results can change or point to a CDN.
+    Use a result in Network scan only if you own the system or have written permission.
+  </p>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>IP address</th><th>Type</th></tr></thead>
+      <tbody>
+        {% for item in result.addresses %}
+        <tr><td><code>{{ item.address }}</code></td><td>IPv{{ item.version }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

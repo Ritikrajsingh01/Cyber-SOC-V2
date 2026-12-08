@@ -1,0 +1,8 @@
+{% extends "layout.html" %}{% from "_macros.html" import sev, st %}{% block body %}<h1>{{ ip }}</h1>
+<div class="card"><h2>Risk</h2>{% if risk %}<p><span class="score" style="background:var(--{{ 'crit' if risk.level=='Critical' else risk.level|lower }})">{{ risk.score }}</span> {{ risk.level }} &middot; {{ risk.alerts }} active alerts &middot; sources: {{ risk.modules|join(', ') }}</p>
+<p class="small">MITRE: {% for t in risk.techniques %}{{ t|tech }}{{ ', ' if not loop.last }}{% endfor %}</p>{% else %}<p class="mut">No active attack alerts for this IP.</p>{% endif %}
+{% if geo %}<p class="small">{{ geo.city }}, {{ geo.country }} &middot; {{ geo.isp }}</p>{% endif %}
+<p><a class="btn gray sm" href="{{ url_for('intel_page', ip=ip) }}">Reputation lookup</a></p></div>
+<div class="card"><h2>Alert history</h2><div class="wrap"><table><thead><tr><th>Sev</th><th>Alert</th><th>Source</th><th>Status</th><th>Detail</th></tr></thead><tbody>
+{% for a in rows %}<tr><td>{{ sev(a.severity) }}</td><td>{{ a.title }}<div class="mut small">#{{ a.id }} {{ a.created }}</div></td><td class="small">{{ a.module }}</td><td>{{ st(a.status) }}</td><td class="small">{{ a.detail }}<div class="mut">Action: {{ a.technique|tech }} &ndash; see report for recommendation</div></td></tr>
+{% else %}<tr><td colspan="5" class="mut">No alerts.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

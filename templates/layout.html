@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <title>{% block title %}Cyber-SOC{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{{ 'auth-body' if request.endpoint in ['login', 'register'] else '' }}">
+  {% if session.user %}
+  <nav>
+    <span class="brand">&#9919; Cyber-SOC</span>
+    {% for ep,name in [('alerts','Alerts'),('logs','Logs'),('packets_page','Packets'),('network','Network scan'),('ip_lookup','URL to IP'),('intel_page','Threat intel'),('monitor_page','Live monitor'),('dashboard','Security dashboard')] %}
+    <a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint==ep }}">{{ name }}</a>
+    {% endfor %}
+    {% if session.role=='admin' %}<a href="{{ url_for('users') }}" class="{{ 'on' if request.endpoint=='users' }}">Users</a>{% endif %}
+    <span class="sp"></span>
+    <a href="{{ url_for('report_pdf') }}">PDF report</a>
+    <a href="{{ url_for('password') }}">{{ session.user }} ({{ session.role }})</a>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button>Logout</button>
+    </form>
+  </nav>
+  {% endif %}
+  <main class="{{ 'auth-main' if request.endpoint in ['login', 'register'] else '' }}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category,message in messages %}
+        {% if category == 'auth-success' %}
+        <dialog class="success-dialog" data-success-popup aria-labelledby="success-title" aria-describedby="success-message">
+          <button class="success-close" type="button" data-close-popup aria-label="Close dialog">&times;</button>
+          <div class="success-icon" aria-hidden="true">&#10003;</div>
+          <h2 id="success-title">Success!</h2>
+          <p id="success-message">{{ message }}</p>
+          <button class="btn success-continue" type="button" data-close-popup>Continue</button>
+        </dialog>
+        {% else %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endif %}
+      {% endfor %}
+    {% endwith %}
+    {% block body %}{% endblock %}
+  </main>
+  <script>
+    const successDialog = document.querySelector("[data-success-popup]");
+    if (successDialog instanceof HTMLDialogElement) {
+      successDialog.showModal();
+      successDialog.querySelector("[data-close-popup]").focus();
+      successDialog.querySelectorAll("[data-close-popup]").forEach((button) => {
+        button.addEventListener("click", () => successDialog.close());
+      });
+      successDialog.addEventListener("click", (event) => {
+        if (event.target === successDialog) successDialog.close();
+      });
+    }
+  </script>
+</body>
+</html>

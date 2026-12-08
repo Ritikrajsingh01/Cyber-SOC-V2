@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>{% endblock %}
+{% block body %}<h1 class="dashboard-title">Security dashboard</h1>
+<p id="dashboard-error" class="flash error dashboard-error" role="status" hidden>Dashboard data could not be loaded. Refresh the page or sign in again.</p>
+<div class="live-toggle-row">
+  <button class="btn live-toggle" id="live-feed-toggle" type="button" aria-controls="live-panel" aria-expanded="false">Show latest attacks</button>
+  <span class="mut small">View recent attacks and security exposures</span>
+</div>
+<section class="card live-panel" id="live-panel" aria-labelledby="live-title" hidden>
+  <div class="live-header">
+    <div>
+      <h2 id="live-title">Latest attack &amp; visibility</h2>
+      <p class="mut small">Recent attacks and security exposures detected by your SOC.</p>
+    </div>
+    <div class="live-meta">
+      <span class="live-indicator"><span class="live-dot"></span> Live</span>
+      <span class="mut small">Refreshes every 5 seconds</span>
+      <span class="mut small" id="live-updated">Connecting...</span>
+    </div>
+  </div>
+  <div id="live-feed" class="live-feed">
+    <p class="mut">Loading recent detections...</p>
+  </div>
+</section>
+<div class="grid g3"><div class="card"><div class="mut small">Open alerts</div><div class="kpi" id="k-open">-</div></div>
+<div class="card"><div class="mut small">Total alerts</div><div class="kpi" id="k-all">-</div></div>
+<div class="card"><div class="mut small">Live monitors running</div><div class="kpi" id="k-mon">-</div></div></div>
+<div class="grid g2"><div class="card"><h2>Alerts by severity</h2><div id="c-sev"></div></div>
+<div class="card"><h2>Alerts per day (last 14 days)</h2><div class="cols" id="c-time"></div><div class="days" id="c-days"></div></div></div>
+<div class="grid g2"><div class="card"><h2>Detection source</h2><div id="c-mod"></div></div>
+<div class="card"><h2>MITRE ATT&amp;CK tactics</h2><div id="c-tac"></div></div></div>
+<div class="card"><h2>Top risky IPs</h2><div class="wrap"><table><thead><tr><th>IP</th><th>Risk</th><th>Level</th><th>Alerts</th><th>Sources</th></tr></thead><tbody id="risk"></tbody></table></div></div>
+<div class="card"><h2>Attacker map</h2><div id="map"></div><p class="mut small" id="map-note"></p></div>
+<p><a href="{{ url_for('alerts') }}">All alerts &rarr;</a></p>
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>{% endblock %}

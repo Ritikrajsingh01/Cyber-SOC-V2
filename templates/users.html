@@ -1,0 +1,8 @@
+{% extends "layout.html" %}{% block body %}<h1>Users &amp; audit log</h1>
+<div class="card"><table><thead><tr><th>User</th><th>Role</th><th>Created</th><th></th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{ u.username }}</td><td>{{ u.role }}</td><td class="small">{{ u.created }}</td><td>{% if u.username!=session.user %}
+<form method="post" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ u.id }}">
+<button class="btn gray sm" name="op" value="{{ 'analyst' if u.role=='admin' else 'admin' }}">Make {{ 'analyst' if u.role=='admin' else 'admin' }}</button>
+<button class="btn red sm" name="op" value="delete">Delete</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Audit log (latest 40)</h2><div class="wrap"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr></thead><tbody>
+{% for a in audit %}<tr><td class="small">{{ a.ts }}</td><td>{{ a.user }}</td><td>{{ a.action }}</td><td class="small">{{ a.detail }}</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

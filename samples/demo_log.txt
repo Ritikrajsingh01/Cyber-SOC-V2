@@ -1,0 +1,15 @@
+Dec 03 10:15:01 server sshd[1201]: Failed password for root from 192.168.1.5 port 52211 ssh2
+Dec 03 10:15:04 server sshd[1201]: Failed password for root from 192.168.1.5 port 52213 ssh2
+Dec 03 10:15:07 server sshd[1201]: Failed password for admin from 192.168.1.5 port 52215 ssh2
+Dec 03 10:15:10 server sshd[1201]: Failed password for admin from 192.168.1.5 port 52217 ssh2
+Dec 03 10:15:13 server sshd[1201]: Failed password for ubuntu from 192.168.1.5 port 52219 ssh2
+Dec 03 10:16:20 server sshd[1305]: Accepted password for rahul from 192.168.1.20 port 40110 ssh2
+Dec 03 10:17:02 server sshd[1410]: Failed password for test from 10.0.0.77 port 33001 ssh2
+Dec 03 10:17:05 server sshd[1410]: Failed password for test from 10.0.0.77 port 33003 ssh2
+Dec 03 10:17:08 server sshd[1410]: Failed password for guest from 10.0.0.77 port 33005 ssh2
+Dec 03 10:18:30 server apache2[2201]: error: login failed from 203.0.113.45 invalid user
+Dec 03 10:18:33 server apache2[2201]: error: login failed from 203.0.113.45 invalid user
+Dec 03 10:18:36 server apache2[2201]: error: login failed from 203.0.113.45 invalid user
+Dec 03 10:18:39 server apache2[2201]: error: login failed from 203.0.113.45 invalid user
+Dec 03 10:19:10 server sshd[1520]: Failed password for sneha from 192.168.1.30 port 41200 ssh2
+Dec 03 10:20:00 server sshd[1600]: Accepted password for sneha from 192.168.1.30 port 41202 ssh2

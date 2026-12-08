@@ -1,0 +1,14 @@
+{% extends "layout.html" %}{% block body %}<h1>Network / port scan</h1>
+<div class="card"><form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<div class="row"><div><label>Target (single IP or hostname)</label><input name="target" placeholder="127.0.0.1" required value="{{ request.form.get('target', request.args.get('target', '')) }}"></div>
+<div><label>Ports: common / top1024 / 22,80,443 / 1-1000</label><input name="ports" value="{{ request.form.ports or 'common' }}"></div>
+<div><label>Engine</label><select name="engine"><option value="auto">Auto (nmap if installed)</option><option value="builtin">Built-in scanner</option><option value="nmap">nmap only</option></select></div></div>
+<div class="inl"><input type="checkbox" name="versions" id="v"><label for="v" style="margin:0">Detect service versions (nmap only, slower)</label></div>
+<div class="inl"><input type="checkbox" name="authorized" id="a"><label for="a" style="margin:0;color:var(--txt)">I own this system or have written permission to scan it.</label></div>
+<p><button class="btn">Scan</button></p></form></div>
+{% if result %}<div class="card"><h2>{{ result.ip }} &mdash; {{ result.open|length }} open of {{ result.scanned }} ports ({{ result.engine }})</h2>
+<div class="wrap"><table><thead><tr><th>Port</th><th>Service</th><th>Banner / version</th><th>Risk</th><th>Why it matters</th></tr></thead><tbody>
+{% for r in result.open %}<tr><td>{{ r.port }}/tcp</td><td>{{ r.service }}</td><td class="small"><code>{{ r.version or '-' }}</code></td>
+<td>{% if r.risk %}<span class="badge {{ r.risk|lower }}">{{ r.risk }}</span>{% endif %}</td><td class="small">{{ r.note }}</td></tr>
+{% else %}<tr><td colspan="5" class="mut">No open ports found.</td></tr>{% endfor %}</tbody></table></div>
+<p class="mut small">{{ result.new }} exposure finding(s) saved to the alert list.</p></div>{% endif %}{% endblock %}
