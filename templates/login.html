@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% block title %}Sign in · Cyber-SOC{% endblock %}
+{% block body %}
+<section class="auth-card">
+  <div class="auth-mark" aria-hidden="true">&#128274;</div>
+  <p class="auth-eyebrow">SECURITY OPERATIONS CENTER</p>
+  <h1>Welcome back</h1>
+  <p class="auth-subtitle">Sign in to continue to your Cyber-SOC dashboard.</p>
+  <form method="post" class="auth-form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" placeholder="Enter your username" autofocus required>
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+    <button class="btn auth-submit" type="submit">Sign in</button>
+  </form>
+  <p class="auth-footer">New to Cyber-SOC? <a href="{{ url_for('register') }}">Create an account</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% from "_macros.html" import sev %}
+<div class="wrap"><table><thead><tr><th>Sev</th><th>Alert</th><th>IP</th><th>MITRE</th><th>Detail</th></tr></thead><tbody>
+{% for a in alerts %}<tr><td>{{ sev(a.severity) }}</td><td>{{ a.title }}{% if a.kind=='exposure' %} <span class="mut small">(exposure)</span>{% endif %}</td>
+<td><a href="{{ url_for('ip_profile', ip=a.ip) }}">{{ a.ip }}</a></td><td class="small">{{ a.technique|tech }}</td><td class="small">{{ a.detail }}</td></tr>
+{% else %}<tr><td colspan="5" class="mut">Nothing suspicious detected.</td></tr>{% endfor %}</tbody></table></div>

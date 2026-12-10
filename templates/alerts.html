@@ -1,0 +1,16 @@
+{% extends "layout.html" %}{% from "_macros.html" import sev, st %}{% block body %}<h1>Alerts &amp; cases</h1>
+<div class="card"><form method="get" class="row">
+<div><label>Severity</label><select name="severity"><option value="">All</option>{% for s in SEVERITIES %}<option {{ 'selected' if f.severity==s }}>{{ s }}</option>{% endfor %}</select></div>
+<div><label>Status</label><select name="status"><option value="">All</option>{% for s in STATUSES %}<option {{ 'selected' if f.status==s }}>{{ s }}</option>{% endfor %}</select></div>
+<div><label>Source</label><select name="module"><option value="">All</option>{% for m in modules %}<option {{ 'selected' if f.module==m }}>{{ m }}</option>{% endfor %}</select></div>
+<div><label>Type</label><select name="kind"><option value="">All</option><option value="attack" {{ 'selected' if f.kind=='attack' }}>attack</option><option value="exposure" {{ 'selected' if f.kind=='exposure' }}>exposure</option></select></div>
+<div><label>IP starts with</label><input name="ip" value="{{ f.ip or '' }}"></div>
+<div style="align-self:flex-end"><button class="btn">Filter</button> <a class="btn gray" href="{{ url_for('alerts_csv', **f) }}">CSV</a></div></form></div>
+<div class="card"><div class="wrap"><table><thead><tr><th>Sev</th><th>Alert</th><th>IP</th><th>Source</th><th>MITRE</th><th>Detail</th><th>Case</th></tr></thead><tbody>
+{% for a in rows %}<tr><td>{{ sev(a.severity) }}</td><td>{{ a.title }}<div class="mut small">#{{ a.id }} &middot; {{ a.created }}</div></td>
+<td><a href="{{ url_for('ip_profile', ip=a.ip) }}">{{ a.ip }}</a></td>
+<td class="small">{{ a.module }}</td><td class="small">{{ a.technique|tech }}</td><td class="small">{{ a.detail }}</td>
+<td><form method="post" action="{{ url_for('alert_update', aid=a.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ request.full_path }}">
+<select name="status">{% for s in STATUSES %}<option {{ 'selected' if a.status==s }}>{{ s }}</option>{% endfor %}</select>
+<input name="notes" value="{{ a.notes }}" placeholder="notes" style="margin-top:4px"><button class="btn sm" style="margin-top:4px">Save</button></form></td></tr>
+{% else %}<tr><td colspan="7" class="mut">No alerts match.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

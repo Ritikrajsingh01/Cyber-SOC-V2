@@ -1,0 +1,3 @@
+{% macro sev(s) %}<span class="badge {{ s|lower }}">{{ s }}</span>{% endmacro %}
+{% macro st(s) %}<span class="badge {{ 'false' if s=='False Positive' else s|lower }}">{{ s }}</span>{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endmacro %}

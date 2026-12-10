@@ -1,0 +1,13 @@
+{% extends "layout.html" %}{% block body %}<h1>Packet analysis</h1>
+<div class="grid g2"><div class="card"><h2>Analyze a capture file</h2><form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<input type="hidden" name="mode" value="file"><label>.pcap file (classic pcap from Wireshark/tcpdump; .pcapng needs scapy)</label><input type="file" name="pcap" accept=".pcap,.cap,.pcapng"><p><button class="btn">Analyze</button></p></form></div>
+<div class="card"><h2>Live capture</h2><p class="mut small">Needs scapy, Npcap/libpcap and Administrator/root rights.</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="mode" value="live">
+<div class="row"><div><label>Only host (optional)</label><input name="live_target" placeholder="192.168.1.10"></div><div><label>Packets</label><input type="number" name="count" value="200"></div><div><label>Timeout (s)</label><input type="number" name="timeout" value="20"></div></div>
+<p><button class="btn gray">Capture &amp; analyze</button></p></form></div></div>
+{% if result %}<div class="card"><h2>Summary</h2><p>{{ result.stats.packets }} packets over {{ result.stats.duration }} s, {{ result.stats.unique_ips }} unique IPs, protocols: {{ result.stats.protocols }}. {{ result.new }} new/updated alerts.</p>
+<p class="small mut">Top talkers: {% for ip,n,b in result.stats.top_talkers %}<a href="{{ url_for('ip_profile', ip=ip) }}">{{ ip }}</a> ({{ n }} pkts, {{ b }} B){{ ', ' if not loop.last }}{% endfor %}</p>
+{% with alerts=result.alerts %}{% include "_alerts_table.html" %}{% endwith %}</div>
+<div class="card"><h2>Packets (first {{ result.stats.shown }})</h2><div class="wrap"><table><thead><tr><th>t (s)</th><th>Source</th><th>Destination</th><th>Proto</th><th>Flags</th><th>Size</th><th>Verdict</th><th>Payload</th></tr></thead><tbody>
+{% for r in result.rows %}<tr><td>{{ r.t }}</td><td>{{ r.src }}</td><td>{{ r.dst }}</td><td>{{ r.proto }}</td><td>{{ r.flags }}</td><td>{{ r.size }}</td>
+<td>{% if r.label!='Normal' %}<span class="badge high">{{ r.label }}</span>{% else %}<span class="mut">Normal</span>{% endif %}</td><td class="small"><code>{{ r.payload }}</code></td></tr>{% endfor %}</tbody></table></div></div>{% endif %}{% endblock %}

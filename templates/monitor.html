@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% block body %}
+<h1>Live log monitor</h1>
+<div class="card">
+  <p class="small mut">
+    Follows a log file in real time and raises alerts when attack patterns appear.
+    Example Windows path: <code>C:\logs\auth.log</code>. The file must be on the machine running Cyber-SOC
+    and readable by its process.
+  </p>
+  {% if session.role in ('admin', 'analyst') %}
+  <form method="post" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="op" value="add">
+    <div style="flex:3">
+      <label for="monitor-path">Full path of log file on this machine</label>
+      <input id="monitor-path" name="path" placeholder="C:\path\to\auth.log" required>
+    </div>
+    <div class="inl" style="align-self:flex-end">
+      <input type="checkbox" name="from_start" id="fs">
+      <label for="fs" style="margin:0">Also analyze existing content</label>
+    </div>
+    <div style="align-self:flex-end"><button class="btn">Start monitoring</button></div>
+  </form>
+  {% endif %}
+</div>
+<div class="card">
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr><th>File</th><th>State</th><th>Lines read</th><th>Alerts</th><th>Last activity</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for m in mons %}
+        <tr>
+          <td><code>{{ m.path }}</code>{% if m.error %}<div class="small" style="color:var(--crit)">{{ m.error }}</div>{% endif %}</td>
+          <td>{{ 'running' if m.running else 'stopped' }}</td>
+          <td>{{ m.lines }}</td>
+          <td>{{ m.alerts }}</td>
+          <td class="small">{{ m.last or '-' }}</td>
+          <td>
+            {% if session.role in ('admin', 'analyst') %}
+            <form method="post">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <input type="hidden" name="op" value="remove">
+              <input type="hidden" name="path" value="{{ m.path }}">
+              <button class="btn gray sm">Stop &amp; remove</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="mut">No files are being monitored. Add a readable log path above to start.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
